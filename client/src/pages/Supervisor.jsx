@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, QrCode, Download, Settings, LogOut, Repeat, ClipboardList, Lightbulb, Volume2, Bell } from 'lucide-react';
+import { AlertTriangle, QrCode, Download, Settings, LogOut, Repeat, ClipboardList, Lightbulb, Volume2, Bell, BarChart3 } from 'lucide-react';
 import { motion, AnimatePresence, animate } from 'framer-motion';
 import { api, session, useLive } from '../lib/api';
 import { speak } from '../lib/voice';
@@ -142,6 +142,14 @@ export default function Supervisor() {
               </Link>
             )) : <p className="text-sm text-black/50">No repeat problems this week.</p>}
           </Panel>
+          <Panel icon={BarChart3} title="This week" sub="For the factory owner: what goes wrong, and who is speaking">
+            <Bars rows={stats.machines.map((m) => ({ k: m.code, c: m.week, label: m.code }))} color="bg-coal" />
+            <div className="my-3 border-t border-black/5" />
+            <Bars rows={stats.weekByIssue} color="bg-safety" />
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {stats.weekLanguages.map((l) => <span key={l.k} className="rounded-full bg-concrete px-2 py-0.5 text-xs font-semibold">{(boot.langs[l.k] || {}).english || l.k}: {l.c}</span>)}
+            </div>
+          </Panel>
           <Panel icon={ClipboardList} title="Shift summary" sub="Last 8 hours, auto-built from voice">
             {stats.shiftSummary.length ? <ul className="space-y-1.5 text-sm">{stats.shiftSummary.map((s, i) => <li key={i} className="border-l-2 border-safety pl-2"><span className="font-mono text-xs text-black/50">{new Date(s.at.replace(' ', 'T') + 'Z').toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span> <b>{s.who}</b>{s.kind === 'handover' ? ' (handover)' : ''}: {s.text}</li>)}</ul> : <p className="text-sm text-black/50">No reports this shift.</p>}
           </Panel>
@@ -176,4 +184,21 @@ function Counter({ value, className }) {
     return () => ctl.stop();
   }, [value]);
   return <motion.div key={bump} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 12 }} style={{ originX: 0 }} className={className}><span ref={ref}>0</span></motion.div>;
+}
+
+function Bars({ rows, color }) {
+  const max = Math.max(1, ...rows.map((r) => r.c));
+  return (
+    <div className="space-y-1.5">
+      {rows.filter((r) => r.c > 0).map((r, i) => (
+        <div key={r.k} className="flex items-center gap-2 text-xs">
+          <span className="w-28 truncate font-medium">{r.label}</span>
+          <div className="h-3 flex-1 overflow-hidden rounded-full bg-concrete">
+            <motion.div className={`h-full rounded-full ${color}`} initial={{ width: 0 }} animate={{ width: `${(r.c / max) * 100}%` }} transition={{ delay: i * 0.06, duration: .6, ease: 'easeOut' }} />
+          </div>
+          <span className="w-5 text-right font-bold">{r.c}</span>
+        </div>
+      ))}
+    </div>
+  );
 }

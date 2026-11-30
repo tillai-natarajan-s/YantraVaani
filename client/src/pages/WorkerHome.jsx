@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, QrCode, ChevronRight } from 'lucide-react';
+import { LogOut, QrCode, ChevronRight, Mic, CheckCircle2 } from 'lucide-react';
 import { api, session, useLive } from '../lib/api';
 import { t } from '../lib/i18n';
 import { speak, vibrate } from '../lib/voice';
@@ -29,6 +29,17 @@ export default function WorkerHome() {
       </header>
       <Inbox lang={lang} />
       <main className="px-5">
+        <section className="mb-6 rounded-2xl bg-steel p-4">
+          <h2 className="mb-3 text-sm font-bold uppercase tracking-widest text-safety">{t('howTitle', lang)}</h2>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            {[[QrCode, 'how1'], [Mic, 'how2'], [CheckCircle2, 'how3']].map(([I, k], i) => (
+              <div key={k} className="flex flex-col items-center gap-2">
+                <span className="relative grid h-14 w-14 place-items-center rounded-full bg-safety text-coal"><I className="h-7 w-7" /><span className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full bg-coal text-xs font-bold text-safety ring-2 ring-safety">{i + 1}</span></span>
+                <span className="text-sm leading-tight">{t(k, lang)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
         <h1 className="mb-4 font-display text-2xl font-bold">{t('myMachines', lang)}</h1>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {machines.map((m) => (

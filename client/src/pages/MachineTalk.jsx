@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Volume2, Check, RotateCcw, AlertTriangle, Keyboard, Send, CloudOff, Flag, HelpCircle, Lightbulb, LogOut as EndIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api, session, useLive } from '../lib/api';
-import { t } from '../lib/i18n';
+import { t, yesNo } from '../lib/i18n';
 import { speak, stopSpeaking, vibrate, queueVoice, flushQueue, pendingCount } from '../lib/voice';
 import { MicButton, MachineTag, Stripe, Health, Wave } from '../components/ui';
 import Inbox from './Inbox';
@@ -66,6 +66,22 @@ export default function MachineTalk() {
 
   async function send({ blob, transcript, duration }) {
     setError('');
+    if (confirm) {
+      // Hands-free: answer the read-back by voice.
+      let said = transcript;
+      if (!said && blob && blob.size > 1000) {
+        try {
+          const f = new FormData(); f.append('audio', blob, 'v.webm'); f.append('lang', lang);
+          said = (await api('/stt', { method: 'POST', form: f })).transcript || '';
+        } catch { /* ignore */ }
+      }
+      const ans = yesNo(said);
+      if (said) push('me', said);
+      if (ans === 'yes') return yes();
+      if (ans === 'no') return no();
+      speak(t('sayYesNo', lang), lang);
+      return;
+    }
     const full = [prefix, transcript].filter(Boolean).join(' ');
     if (!transcript && (!blob || duration < 700)) { reply(t('again', lang) + '…'); return; }
     if (transcript) push('me', transcript);
@@ -172,7 +188,7 @@ export default function MachineTalk() {
         {confirm && (
           <motion.div key={confirm.id} initial={{ opacity: 0, scale: .85, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .6, y: -40 }}
             transition={{ type: 'spring', stiffness: 300, damping: 24 }} className="rounded-2xl bg-steel p-4 ring-2 ring-safety">
-            <div className="mb-1 text-sm font-semibold uppercase tracking-wider text-safety">{t('isRight', lang)}</div>
+            <div className="mb-1 text-sm font-semibold uppercase tracking-wider text-safety">{t('isRight', lang)} · <span className="normal-case text-mute">🎤 {t('sayYesNo', lang)}</span></div>
             <div className="mb-4 text-2xl font-bold">{confirm.translations[lang] || confirm.translations.en}</div>
             <div className="grid grid-cols-2 gap-3">
               <button onClick={yes} className="flex h-20 items-center justify-center gap-2 rounded-2xl bg-ok text-xl font-bold text-coal"><Check className="h-8 w-8" />{t('yes', lang)}</button>
@@ -201,13 +217,18 @@ export default function MachineTalk() {
             <button onClick={() => setMode('report')} className="rounded-lg bg-steel px-3 py-1 text-paper">✕</button>
           </div>
         )}
-        <p className="mb-2 text-center text-sm text-mute">{t(hintKey, lang)}</p>
-        <MicButton compact={!wide && (feed.length > 0 || !!confirm || !!data.warning || !!data.handover)} lang={lang} busy={busy} disabled={!!confirm} onResult={send}
-          onError={() => setError(t('noMic', lang))} label={t('holdToTalk', lang)} listeningLabel={t('listening', lang)} thinkingLabel={t('thinking', lang)} />
-        {error && <p className="mt-2 text-center text-signal">{error}</p>}
+        <p className="mb-2 text-center text-sm text-mute">{confirm ? t('sayYesNo', lang) : t(hintKey, lang)}</p>
+        <MicButton compact={!wide && (feed.length > 0 || !!confirm || !!data.warning || !!data.handover)} lang={lang} busy={busy} onResult={send}
+          onError={() => setError('mic')} label={t('holdToTalk', lang)} listeningLabel={t('listening', lang)} thinkingLabel={t('thinking', lang)} />
+        {error === 'mic' ? (
+          <div className="mt-3 rounded-xl bg-signal/15 p-3 text-sm text-paper ring-1 ring-signal">
+            <div className="mb-1 font-bold text-signal">🎤 {t('noMic', lang)}</div>
+            <div>{t('micHelp', lang)}</div>
+          </div>
+        ) : error && <p className="mt-2 text-center text-signal">{error}</p>}
         <div className="mt-2 flex flex-wrap justify-center gap-2">
-          {(SAMPLES[mode]?.[lang] || SAMPLES[mode]?.en || []).map((s) => (
-            <button key={s} disabled={busy || !!confirm} onClick={() => send({ transcript: s, duration: 2000 })} className="rounded-full bg-steel px-3 py-1.5 text-sm text-mute hover:text-paper">“{s}”</button>
+          {(confirm ? [{ hi: 'हाँ', ta: 'ஆம்', bn: 'হ্যাঁ', or: 'ହଁ', as: 'হয়', en: 'yes' }[lang]] : (SAMPLES[mode]?.[lang] || SAMPLES[mode]?.en || [])).map((s) => (
+            <button key={s} disabled={busy} onClick={() => send({ transcript: s, duration: 2000 })} className="rounded-full bg-steel px-3 py-1.5 text-sm text-mute hover:text-paper">“{s}”</button>
           ))}
           <button onClick={() => setTyping((x) => !x)} className="rounded-full bg-steel px-3 py-1.5 text-mute" aria-label="Type instead"><Keyboard className="h-4 w-4" /></button>
         </div>

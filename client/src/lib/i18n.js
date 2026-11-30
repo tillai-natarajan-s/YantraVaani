@@ -30,6 +30,12 @@ const T = {
   machineCrit: { en: 'DANGER', hi: 'खतरा', ta: 'ஆபத்து', bn: 'বিপদ', or: 'ବିପଦ', as: 'বিপদ' },
   noMic: { en: 'Microphone blocked. Allow mic in the browser.', hi: 'माइक बंद है। ब्राउज़र में माइक की अनुमति दें।', ta: 'மைக் தடுக்கப்பட்டுள்ளது. அனுமதியுங்கள்.', bn: 'মাইক বন্ধ। ব্রাউজারে মাইকের অনুমতি দিন।', or: 'ମାଇକ ବନ୍ଦ। ବ୍ରାଉଜରରେ ଅନୁମତି ଦିଅନ୍ତୁ।', as: 'মাইক বন্ধ। ব্ৰাউজাৰত অনুমতি দিয়ক।' },
   you: { en: 'You', hi: 'आप', ta: 'நீங்கள்', bn: 'আপনি', or: 'ଆପଣ', as: 'আপুনি' },
+  howTitle: { en: 'How to use', hi: 'कैसे इस्तेमाल करें', ta: 'எப்படி பயன்படுத்துவது', bn: 'কীভাবে ব্যবহার করবেন', or: 'କିପରି ବ୍ୟବହାର କରିବେ', as: 'কেনেকৈ ব্যৱহাৰ কৰিব' },
+  how1: { en: 'Scan the sticker on your machine', hi: 'मशीन पर लगा स्टिकर स्कैन करो', ta: 'இயந்திரத்தில் உள்ள ஸ்டிக்கரை ஸ்கேன் செய்யுங்கள்', bn: 'মেশিনের স্টিকার স্ক্যান করুন', or: 'ମେସିନର ଷ୍ଟିକର ସ୍କାନ କରନ୍ତୁ', as: 'মেচিনৰ ষ্টিকাৰ স্কেন কৰক' },
+  how2: { en: 'Hold the yellow button and speak', hi: 'पीला बटन दबाकर बोलो', ta: 'மஞ்சள் பட்டனை அழுத்திப் பேசுங்கள்', bn: 'হলুদ বোতাম চেপে কথা বলুন', or: 'ହଳଦିଆ ବଟନ ଦବାଇ କୁହନ୍ତୁ', as: 'হালধীয়া বুটাম হেঁচি কওক' },
+  how3: { en: 'Say "yes" to send', hi: '"हाँ" बोलो, भेज देंगे', ta: '"ஆம்" என்று சொன்னால் அனுப்பப்படும்', bn: '"হ্যাঁ" বললে পাঠানো হবে', or: '"ହଁ" କହିଲେ ପଠାଯିବ', as: '"হয়" ক\'লে পঠোৱা হ\'ব' },
+  sayYesNo: { en: 'Say "yes" or "no"', hi: '"हाँ" या "नहीं" बोलो', ta: '"ஆம்" அல்லது "இல்லை" என்று சொல்லுங்கள்', bn: '"হ্যাঁ" বা "না" বলুন', or: '"ହଁ" କିମ୍ବା "ନାଁ" କୁହନ୍ତୁ', as: '"হয়" বা "নহয়" কওক' },
+  micHelp: { en: 'Click the lock icon left of the web address → Microphone → Allow, then reload the page.', hi: 'पते के बाईं ओर ताले के निशान पर क्लिक करो → Microphone → Allow, फिर पेज रीलोड करो।', ta: 'முகவரியின் இடதுபுறம் உள்ள பூட்டு ஐகானைக் கிளிக் செய்யுங்கள் → Microphone → Allow, பின் பக்கத்தை ரீலோட் செய்யுங்கள்.', bn: 'ঠিকানার বাঁদিকের তালা চিহ্নে ক্লিক করুন → Microphone → Allow, তারপর পেজ রিলোড করুন।', or: 'ଠିକଣାର ବାମରେ ତାଲା ଚିହ୍ନ କ୍ଲିକ କରନ୍ତୁ → Microphone → Allow, ତାପରେ ରିଲୋଡ କରନ୍ତୁ।', as: 'ঠিকনাৰ বাওঁফালে তলাৰ চিহ্নত ক্লিক কৰক → Microphone → Allow, তাৰ পিছত ৰিলোড কৰক।' },
 };
 
 export function t(key, lang = 'en') {
@@ -46,3 +52,15 @@ export const LANG_LIST = [
   { code: 'en', name: 'English', sub: 'English' },
 ];
 export const BCP = { hi: 'hi-IN', or: 'or-IN', bn: 'bn-IN', as: 'as-IN', ta: 'ta-IN', en: 'en-IN' };
+
+// Spoken confirmation words (yes / no) in every language.
+const YES = ['haan', 'han', 'ha', 'haa', 'ji', 'yes', 'yeah', 'ok', 'okay', 'sahi', 'theek', 'thik', 'bhejo', 'send', 'correct', 'right',
+  'हाँ', 'हां', 'हा', 'जी', 'सही', 'ठीक', 'भेजो', 'ஆம்', 'ஆமா', 'ஆமாம்', 'சரி', 'அனுப்பு', 'அனுப்புங்க', 'ஓகே', 'হ্যাঁ', 'হা', 'ঠিক', 'পাঠান', 'ହଁ', 'ହଉ', 'ଠିକ', 'ପଠାନ୍ତୁ', 'হয়', 'হয়', 'ঠিক আছে'];
+const NO = ['nahi', 'nahin', 'na', 'no', 'nope', 'galat', 'wrong', 'again', 'phir', 'नहीं', 'नही', 'ना', 'गलत', 'फिर', 'இல்லை', 'இல்ல', 'வேண்டாம்', 'தப்பு', 'தவறு', 'மீண்டும்', 'না', 'ভুল', 'আবার', 'ନାଁ', 'ନା', 'ଭୁଲ', 'ପୁଣି', 'নহয়', 'নহয়', 'ভুল'];
+export function yesNo(text) {
+  const words = (text || '').toLowerCase().replace(/[.,!?।]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!words.length || words.length > 5) return null;
+  if (words.some((w) => NO.includes(w))) return 'no';
+  if (words.some((w) => YES.includes(w))) return 'yes';
+  return null;
+}

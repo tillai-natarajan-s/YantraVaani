@@ -218,6 +218,14 @@ app.post('/api/voice', anyone, upload.single('audio'), async (req, res) => {
   }
 });
 
+// Plain speech-to-text (used for spoken yes/no on the read-back).
+app.post('/api/stt', anyone, upload.single('audio'), async (req, res) => {
+  let transcript = '';
+  if (req.file && ai.keys().sarvam) { try { transcript = (await ai.transcribe(req.file.path, req.file.mimetype))?.transcript || ''; } catch (e) { console.warn(e.message); } }
+  if (req.file) fs.unlink(req.file.path, () => {});
+  res.json({ transcript });
+});
+
 app.post('/api/notes/:id/confirm', anyone, (req, res) => {
   const n = getNote(req.params.id);
   if (!n || n.user_id !== req.user.id) return res.status(404).json({ error: 'Not found' });
@@ -269,6 +277,8 @@ app.get('/api/stats', boss, (req, res) => {
     unclear: c("SELECT COUNT(*) c FROM notes WHERE status='unclear'"),
     pendingTips: c("SELECT COUNT(*) c FROM notes WHERE kind='tip' AND approved=0"),
     repeatOffenders: health.filter((m) => m.week >= 3).sort((a, b) => b.week - a.week),
+    weekByIssue: q.all("SELECT issue_type k, COUNT(*) c FROM notes WHERE kind='report' AND status!='draft' AND created_at >= datetime('now','-7 days') GROUP BY issue_type ORDER BY c DESC").map((r) => ({ ...r, label: (ISSUE_LABELS[lang] || ISSUE_LABELS.en)[r.k] || r.k })),
+    weekLanguages: q.all("SELECT lang k, COUNT(*) c FROM notes WHERE status!='draft' AND kind!='reply' AND created_at >= datetime('now','-7 days') GROUP BY lang ORDER BY c DESC"),
     shiftSummary: shift.map((n) => ({ at: n.created_at, who: n.user_name, kind: n.kind, text: say(n, lang) })),
     machines: health,
   });

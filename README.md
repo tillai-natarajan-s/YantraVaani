@@ -35,7 +35,7 @@ No API keys are needed: the app starts and works with the browser's speech engin
 ### Worker app (mobile, dark, no typing)
 - **Log in by tapping your name + 4-digit PIN** — the app speaks to you in your language.
 - **Pick a machine or scan its QR sticker**. If the machine has an open safety problem, the app **warns you out loud** before you start.
-- **Report** — hold the giant mic and speak: *"Machine 2 ka spindle garam ho gaya, 30 piece reject"*. The app reads it back in your language (*"CNC-2: ज़्यादा गरम, 30 पीस। सही है?"*) and sends it on **✓**.
+- **Report** — hold the giant mic and speak: *"Machine 2 ka spindle garam ho gaya, 30 piece reject"*. The app reads it back in your language (*"CNC-2: ज़्यादा गरम, 30 पीस। सही है?"*) and the worker just **says "haan" / "ஆம்" / "হ্যাঁ"** (or taps ✓) — fully hands-free.
 - **Ask** — *"Is machine mein kya problem hai?"* → the machine answers by voice from its own memory: open problems, how often it failed this week, senior operators' tips, the last fix.
 - **Tip** — senior operators record know-how once (*"run it slowly for 10 minutes after lunch"*); after supervisor approval every worker can hear it in their own language.
 - **End shift** — speak a handover; the next worker on that machine hears it first, in *their* language.
@@ -97,6 +97,11 @@ Node.js (Express + WebSocket) ── SQLite (node:sqlite, file in Docker volume)
 | Sarvam AI | Indian-language STT, TTS, translation, LLM | App falls back automatically to browser speech + rules; Gemini can take over understanding |
 | Google Gemini (optional) | Backup understanding/translation | Rules fallback |
 | Browser Web Speech API | Free speech in/out | Typed input + sample phrases still work |
+
+## Live link
+
+- **Quick (laptop):** `cloudflared tunnel --url http://localhost:3000` gives an HTTPS link; QR stickers printed from that link work on phones.
+- **Permanent:** Render → New → Blueprint → this repo (`render.yaml`). Add `SARVAM_API_KEY` in the Render dashboard. On the free plan the database resets when the service restarts; load the sample factory again from the start page.
 
 ## Local development (without Docker)
 
