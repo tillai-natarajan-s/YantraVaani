@@ -15,6 +15,7 @@ const { seedSample } = require('./seed');
 
 const PORT = process.env.PORT || 3000;
 const app = express();
+app.set('trust proxy', true); // correct https host behind tunnels / hosting proxies
 app.use(express.json({ limit: '2mb' }));
 const upload = multer({ dest: path.join(DATA_DIR, 'audio'), limits: { fileSize: 8 * 1024 * 1024 } });
 
@@ -358,7 +359,7 @@ app.get('/api/admin/export.csv', boss, (_, res) => {
   res.type('text/csv').set('Content-Disposition', 'attachment; filename="yantravaani-log.csv"').send([head.join(','), ...lines].join('\n'));
 });
 app.get('/api/admin/qr-sheet', boss, async (req, res) => {
-  const origin = `${req.protocol}://${req.get('host')}`;
+  const origin = process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
   const factory = q.get('SELECT * FROM factory WHERE id=1') || { name: 'Factory' };
   const cards = await Promise.all(allMachines().map(async (m) => {
     const svg = await QRCode.toString(`${origin}/m/${m.code}`, { type: 'svg', margin: 1, color: { dark: '#121417', light: '#ffffff' } });
