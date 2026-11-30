@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { min-height: 100%; }
+body { @apply bg-coal text-paper font-sans antialiased; -webkit-tap-highlight-color: transparent; }
+.hazard-stripe { background: repeating-linear-gradient(-45deg, #FFC42E 0 14px, #121417 14px 28px); }
+.light-app body, .light-app { @apply bg-concrete text-coal; }
+@keyframes slidein { from { transform: translateY(-8px); opacity: 0 } to { transform: none; opacity: 1 } }
+.slide-in { animation: slidein .35s ease-out; }
+@keyframes flash { 0%,100% { background: #FF3B30 } 50% { background: #b3150d } }
+.flash-red { animation: flash 1s infinite; }

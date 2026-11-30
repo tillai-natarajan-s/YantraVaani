@@ -1,0 +1,10 @@
+{
+  "name": "YantraVaani",
+  "short_name": "YantraVaani",
+  "description": "Every machine remembers. Every worker is heard.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121417",
+  "theme_color": "#121417",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "yantravaani-server",
+  "version": "1.0.0",
+  "description": "YantraVaani API",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}
