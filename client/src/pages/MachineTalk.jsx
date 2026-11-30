@@ -111,7 +111,7 @@ export default function MachineTalk() {
   const hintKey = mode === 'handover' ? 'handoverHint' : MODES.find((x) => x.id === mode).hint;
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden">
+    <div className="mx-auto flex h-[100dvh] max-w-2xl flex-col overflow-hidden lg:border-x lg:border-steel">
       {m.health === 'critical' ? <div className="hazard-stripe hazard-move h-3" /> : <Stripe />}
       <header className="flex items-center gap-3 px-4 py-3">
         <button onClick={() => nav('/w')} className="grid h-12 w-12 place-items-center rounded-xl bg-steel" aria-label="Back"><ArrowLeft /></button>

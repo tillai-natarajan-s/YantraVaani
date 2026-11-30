@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HardHat, LayoutDashboard, Settings, Factory, Sparkles, Mic } from 'lucide-react';
+import { HardHat, LayoutDashboard, Settings, Factory, Sparkles, Mic, Flag, HelpCircle, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api, session } from '../lib/api';
 import { Logo, Stripe, Button } from '../components/ui';
@@ -31,14 +31,15 @@ export default function Landing() {
   return (
     <div className="min-h-screen">
       <Stripe />
-      <div className="mx-auto flex min-h-[calc(100vh-8px)] max-w-md flex-col px-6 py-10">
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4 }}><Logo size="text-4xl" /></motion.div>
+      <div className="mx-auto grid min-h-[calc(100vh-8px)] max-w-md items-center gap-10 px-6 py-10 lg:max-w-6xl lg:grid-cols-[1.15fr_1fr] lg:gap-20 lg:px-12">
+        <section className="flex flex-col">
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4 }}><Logo size="text-4xl lg:text-6xl" /></motion.div>
         <Greeting />
-        <p className="mt-2 text-xl font-display text-paper">
+        <p className="mt-2 font-display text-xl text-paper lg:text-4xl lg:leading-tight">
           <motion.span className="block" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .35, duration: .45 }}>Every machine remembers.</motion.span>
           <motion.span className="block text-safety" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .8, duration: .45 }}>Every worker is heard.</motion.span>
         </p>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="mt-3 text-mute">Voice-first reporting, questions and shift handover for factory floors — in Hindi, Odia, Bengali, Assamese, Tamil and English.</motion.p>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="mt-3 text-mute lg:mt-5 lg:max-w-lg lg:text-lg">Voice-first reporting, questions and shift handover for factory floors — in Hindi, Odia, Bengali, Assamese, Tamil and English.</motion.p>
 
         <div className={`mt-6 flex items-start gap-3 rounded-xl p-3 text-sm ${aiOn ? 'bg-ok/15 text-ok' : 'bg-safety/10 text-safety'}`}>
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
@@ -46,9 +47,18 @@ export default function Landing() {
             ? `AI mode on — speech: ${boot.ai.speech}, understanding: ${boot.ai.llm}.`
             : 'Running without API keys: browser speech + built-in rules. Add a Sarvam key in Admin → Settings for full multilingual AI.'}</span>
         </div>
+        <div className="mt-8 hidden gap-3 lg:grid lg:grid-cols-3">
+          {[[Flag, 'Report by voice', 'Any language, read back before sending'], [HelpCircle, 'Ask the machine', 'Answers from its own spoken memory'], [AlertTriangle, 'Instant safety alerts', '"Dhuaan!" turns the dashboard red']].map(([I, h, d], i) => (
+            <motion.div key={h} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3 + i * .12 }} className="rounded-2xl bg-steel p-4">
+              <I className="mb-2 h-6 w-6 text-safety" /><div className="font-display font-bold">{h}</div><div className="mt-1 text-sm text-mute">{d}</div>
+            </motion.div>
+          ))}
+        </div>
+        </section>
+        <section className="flex flex-col lg:rounded-3xl lg:bg-steel/40 lg:p-8 lg:ring-1 lg:ring-steel2">
 
         {!boot.factory ? (
-          <div className="mt-8 space-y-4">
+          <div className="space-y-4">
             <h2 className="font-display text-2xl font-bold">Set up your factory</h2>
             {mode === 'choose' && (
               <>
@@ -69,7 +79,7 @@ export default function Landing() {
             )}
           </div>
         ) : (
-          <div className="mt-8 space-y-4">
+          <div className="space-y-4">
             <p className="text-sm uppercase tracking-widest text-mute">{boot.factory.name} · {boot.factory.city}</p>
             <button onClick={() => nav('/login/worker')} className="flex w-full items-center gap-4 rounded-2xl bg-safety p-5 text-left text-coal active:scale-[.98]">
               <HardHat className="h-12 w-12" />
@@ -85,7 +95,8 @@ export default function Landing() {
             </button>
           </div>
         )}
-        <p className="mt-auto pt-10 text-xs text-mute">Tip: on Android Chrome, use "Add to Home screen" to install YantraVaani like an app.</p>
+        <p className="pt-8 text-xs text-mute">Tip: on Android Chrome, use "Add to Home screen" to install YantraVaani like an app.</p>
+        </section>
       </div>
     </div>
   );
