@@ -108,17 +108,17 @@ const SAFETY_WORDS = [
   'dhuaan', 'dhuan', 'dhuwa', 'dhua', 'smoke', 'aag', 'fire', 'gas', 'spark', 'chingari', 'haath phas', 'hath phas',
   'haat phas', 'hand stuck', 'stuck hand', 'current laga', 'shock', 'leak', 'jal raha', 'burning', 'blast', 'explosion',
   'धुआ', 'धुँआ', 'धुआँ', 'आग', 'गैस', 'करंट', 'फंस', 'फँस', 'चिंगारी', 'लीक', 'जल रहा',
-  'புகை', 'பொகை', 'தீ ', 'தீப்பிடி', 'எரிகிறது', 'எரியுது', 'கேஸ்', 'ஸ்பார்க்', 'கரண்ட் அடி', 'லீக்', 'ஷாக்', 'கசிவு', 'கை மாட்டி', 'கை சிக்கி',
+  'புகை', 'தீ ', 'எரிகிறது', 'ஷாக்', 'கசிவு', 'கை மாட்டி',
   'ধোঁয়া', 'আগুন', 'গ্যাস', 'হাত আটকে', 'ধোঁৱা', 'জুই', 'গেছ',
   'ଧୂଆଁ', 'ନିଆଁ', 'ଗ୍ୟାସ', 'ହାତ ଫସି', 'ସକ୍',
 ];
 const ISSUE_WORDS = {
-  maintenance_done: ['fixed', 'repaired', 'theek kar', 'thik kar', 'ठीक कर', 'replace kiya', 'changed', 'badal diya', 'சரி செய்த', 'சரி பண்ண', 'மாத்திட்', 'டைட் பண்ண', 'ঠিক করে', 'ମରାମତି', 'tighten kiya', 'tightened'],
-  overheating: ['garam', 'hot', 'heat', 'overheat', 'गरम', 'சூடு', 'சூடா', 'சூட', 'ஹீட்', 'গরম', 'ଗରମ', 'গৰম', 'temperature'],
-  noise: ['awaaz', 'awaz', 'noise', 'sound', 'khat', 'khad', 'आवाज़', 'आवाज', 'சத்தம்', 'சவுண்ட்', 'ஆட்டம்', 'শব্দ', 'ଶବ୍ଦ', 'vibration', 'kaanp'],
-  quality_reject: ['reject', 'rijekt', 'defect', 'kharab piece', 'scrap', 'रिजेक्ट', 'நிராகரி', 'ரிஜெக்ட்', 'ரிஜக்ட்', 'டிபெக்ட்', 'ஸ்கிராப்', 'বাতিল', 'ରିଜେକ୍ଟ', 'burr', 'crack', 'size galat'],
-  material_shortage: ['khatam', 'khatm', 'shortage', 'material nahi', 'maal nahi', 'coolant', 'oil kam', 'ख़त्म', 'खत्म', 'தீர்ந்து', 'தீந்து', 'கூலன்ட்', 'காலி', 'இல்ல', 'শেষ', 'ସରିଗଲା', 'empty'],
-  breakdown: ['band ho', 'ruk gaya', 'chal nahi', 'not working', 'stopped', 'broken', 'jam', 'atak', 'टूट', 'बंद हो', 'रुक गय', 'நின்று', 'நின்னு', 'நிக்குது', 'ஓடல', 'ஓடவில்லை', 'பழுது', 'ஜாம்', 'பிரேக்', 'বন্ধ', 'ବନ୍ଦ', 'error'],
+  maintenance_done: ['fixed', 'repaired', 'theek kar', 'thik kar', 'ठीक कर', 'replace kiya', 'changed', 'badal diya', 'சரி செய்த', 'ঠিক করে', 'ମରାମତି', 'tighten kiya', 'tightened'],
+  overheating: ['garam', 'hot', 'heat', 'overheat', 'गरम', 'சூடு', 'গরম', 'ଗରମ', 'গৰম', 'temperature'],
+  noise: ['awaaz', 'awaz', 'noise', 'sound', 'khat', 'khad', 'आवाज़', 'आवाज', 'சத்தம்', 'শব্দ', 'ଶବ୍ଦ', 'vibration', 'kaanp'],
+  quality_reject: ['reject', 'rijekt', 'defect', 'kharab piece', 'scrap', 'रिजेक्ट', 'நிராகரி', 'বাতিল', 'ରିଜେକ୍ଟ', 'burr', 'crack', 'size galat'],
+  material_shortage: ['khatam', 'khatm', 'shortage', 'material nahi', 'maal nahi', 'coolant', 'oil kam', 'ख़त्म', 'खत्म', 'தீர்ந்து', 'শেষ', 'ସରିଗଲା', 'empty'],
+  breakdown: ['band ho', 'ruk gaya', 'chal nahi', 'not working', 'stopped', 'broken', 'jam', 'atak', 'टूट', 'बंद हो', 'रुक गय', 'நின்று', 'பழுது', 'বন্ধ', 'ବନ୍ଦ', 'error'],
 };
 const NUM_WORDS = {
   ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, che: 6, saat: 7, aath: 8, nau: 9, das: 10,
