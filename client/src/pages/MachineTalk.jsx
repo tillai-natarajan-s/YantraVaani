@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { api, session, useLive } from '../lib/api';
 import { t } from '../lib/i18n';
 import { speak, stopSpeaking, vibrate, queueVoice, flushQueue, pendingCount } from '../lib/voice';
-import { MicButton, MachineTag, Stripe, Health } from '../components/ui';
+import { MicButton, MachineTag, Stripe, Health, Wave } from '../components/ui';
 import Inbox from './Inbox';
 
 // Sample sentences so anyone can try the flow without a microphone.
@@ -39,6 +39,8 @@ export default function MachineTalk() {
   const [pending, setPending] = useState(0);
   const [error, setError] = useState('');
   const [tick, setTick] = useState(false);
+  const [wide, setWide] = useState(() => window.innerWidth >= 1024);
+  useEffect(() => { const f = () => setWide(window.innerWidth >= 1024); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   const spokeWarn = useRef(false);
   const bottom = useRef();
 
@@ -111,9 +113,9 @@ export default function MachineTalk() {
   const hintKey = mode === 'handover' ? 'handoverHint' : MODES.find((x) => x.id === mode).hint;
 
   return (
-    <div className="mx-auto flex h-[100dvh] max-w-2xl flex-col overflow-hidden lg:border-x lg:border-steel">
+    <div className="mx-auto flex h-[100dvh] max-w-7xl flex-col overflow-hidden">
       {m.health === 'critical' ? <div className="hazard-stripe hazard-move h-3" /> : <Stripe />}
-      <header className="flex items-center gap-3 px-4 py-3">
+      <header className="flex items-center gap-3 px-4 py-3 lg:px-8 lg:py-5">
         <button onClick={() => nav('/w')} className="grid h-12 w-12 place-items-center rounded-xl bg-steel" aria-label="Back"><ArrowLeft /></button>
         <div className="flex-1">
           <MachineTag code={m.code} className="text-lg text-safety" />
@@ -122,8 +124,9 @@ export default function MachineTalk() {
         <button onClick={endShift} className="flex flex-col items-center rounded-xl bg-steel px-3 py-2 text-xs"><EndIcon className="h-5 w-5 text-safety" />{t('endShift', lang)}</button>
       </header>
 
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row lg:gap-6 lg:px-4 lg:pb-4">
       {/* conversation */}
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 pb-2">
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 pb-2 lg:rounded-3xl lg:bg-steel/30 lg:p-6 lg:ring-1 lg:ring-steel2">
       <div className="-mx-5"><Inbox lang={lang} /></div>
 
       {data.warning && (
@@ -140,6 +143,13 @@ export default function MachineTalk() {
       )}
       {pending > 0 && <div className="mb-3 flex items-center gap-2 rounded-xl bg-amber/20 p-3 text-amber"><CloudOff className="h-5 w-5" />{pending} · {t('pending', lang)}</div>}
 
+        {!feed.length && !confirm && (
+          <div className="hidden h-[60%] flex-col items-center justify-center text-center text-mute lg:flex">
+            <Wave className="mb-4 h-16 w-20 text-safety/40" />
+            <div className="font-display text-2xl font-bold text-paper">{m.name}</div>
+            <div className="mt-1">{t(hintKey, lang)}</div>
+          </div>
+        )}
         <AnimatePresence initial={false}>
           {feed.map((f) => (
             <motion.div key={f.id} layout initial={{ opacity: 0, x: f.who === 'me' ? 40 : -40, scale: .96 }} animate={{ opacity: 1, x: 0, scale: 1 }}
@@ -175,7 +185,7 @@ export default function MachineTalk() {
       </div>
 
       {/* mic + modes */}
-      <div className="shrink-0 border-t border-steel bg-coal px-4 pb-4 pt-3">
+      <div className="shrink-0 border-t border-steel bg-coal px-4 pb-4 pt-3 lg:flex lg:w-[460px] lg:flex-col lg:justify-center lg:rounded-3xl lg:border-0 lg:bg-steel/30 lg:p-6 lg:ring-1 lg:ring-steel2">
         {mode !== 'handover' ? (
           <div className="mb-3 grid grid-cols-3 gap-2 rounded-2xl bg-steel p-1">
             {MODES.map(({ id, icon: I }) => (
@@ -192,7 +202,7 @@ export default function MachineTalk() {
           </div>
         )}
         <p className="mb-2 text-center text-sm text-mute">{t(hintKey, lang)}</p>
-        <MicButton compact={feed.length > 0 || !!confirm || !!data.warning || !!data.handover} lang={lang} busy={busy} disabled={!!confirm} onResult={send}
+        <MicButton compact={!wide && (feed.length > 0 || !!confirm || !!data.warning || !!data.handover)} lang={lang} busy={busy} disabled={!!confirm} onResult={send}
           onError={() => setError(t('noMic', lang))} label={t('holdToTalk', lang)} listeningLabel={t('listening', lang)} thinkingLabel={t('thinking', lang)} />
         {error && <p className="mt-2 text-center text-signal">{error}</p>}
         <div className="mt-2 flex flex-wrap justify-center gap-2">
@@ -209,6 +219,7 @@ export default function MachineTalk() {
         )}
       </div>
 
+      </div>
       <AnimatePresence>
         {tick && (
           <motion.div key="tick" className="pointer-events-none fixed inset-0 z-40 grid place-items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
