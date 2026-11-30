@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Loader2, Delete } from 'lucide-react';
+import { Mic, Delete } from 'lucide-react';
 import { startRecording } from '../lib/voice';
 
 export function Logo({ size = 'text-2xl', light = false }) {
@@ -41,6 +41,7 @@ export function MicButton({ compact, lang, disabled, busy, onResult, onError, la
   const raf = useRef();
   const pressAt = useRef(0);
   const recRef = useRef(null);
+  const smooth = useRef(Array(16).fill(0));
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
@@ -50,41 +51,57 @@ export function MicButton({ compact, lang, disabled, busy, onResult, onError, la
     try {
       const r = await startRecording(lang);
       recRef.current = r; setRec(r);
-      const tick = () => { setLevels(r.level()); setLive(r.liveText()); raf.current = requestAnimationFrame(tick); };
+      const tick = () => {
+        const raw = r.level();
+        smooth.current = smooth.current.map((v, i) => v + ((raw[i] || 0) - v) * 0.35); // ease toward new level
+        setLevels(smooth.current); setLive(r.liveText());
+        raf.current = requestAnimationFrame(tick);
+      };
       tick();
     } catch (e) { onError?.(e); }
   };
   const end = async () => {
     const r = recRef.current;
     if (!r) return;
-    // A quick tap starts a hands-free recording; tap again to stop.
     if (Date.now() - pressAt.current < 350 && !r.tapMode) { r.tapMode = true; return; }
     recRef.current = null; setRec(null);
     cancelAnimationFrame(raf.current);
+    smooth.current = Array(16).fill(0);
     setLevels(Array(16).fill(0)); setLive('');
     const out = await r.stop();
     onResult?.(out);
   };
 
+  const size = compact ? 'w-[42vw] max-w-[170px]' : 'w-[62vw] max-w-[260px]';
+  const barH = compact ? 22 : 36;
   return (
     <div className={`flex flex-col items-center select-none ${compact ? 'gap-2' : 'gap-4'}`}>
-      <button
-        type="button"
-        aria-label={label}
-        disabled={disabled}
-        onPointerDown={(e) => { e.preventDefault(); if (recRef.current?.tapMode) end(); else begin(); }}
-        onPointerUp={() => recRef.current && !recRef.current.tapMode && end()}
-        onPointerLeave={() => recRef.current && !recRef.current.tapMode && Date.now() - pressAt.current > 350 && end()}
-        onContextMenu={(e) => e.preventDefault()}
-        className={`relative grid aspect-square ${compact ? 'w-[42vw] max-w-[170px]' : 'w-[62vw] max-w-[260px]'} place-items-center rounded-full transition-transform touch-none
-          ${rec ? 'scale-105 bg-signal' : busy ? 'bg-steel2' : 'bg-safety active:scale-95'} ${disabled ? 'opacity-40' : ''}
-          shadow-[0_0_0_10px_rgba(255,196,46,0.12),0_0_0_22px_rgba(255,196,46,0.06)]`}
-      >
-        {rec && <span className="absolute inset-0 animate-ping rounded-full bg-signal/40" />}
-        {busy ? <Loader2 className="h-1/3 w-1/3 animate-spin text-safety" /> : <Mic className={`h-2/5 w-2/5 ${rec ? 'text-white' : 'text-coal'}`} strokeWidth={2.2} />}
-      </button>
-      <div className={`flex items-end gap-1 ${compact ? 'h-6' : 'h-10'}`}>
-        {levels.map((v, i) => <span key={i} className="w-2 rounded-full bg-safety transition-all" style={{ height: `${4 + (v / 255) * (compact ? 20 : 34)}px`, opacity: rec ? 1 : 0.25 }} />)}
+      <div className={`relative aspect-square ${size}`}>
+        {rec && [0, 0.6, 1.2].map((d) => <span key={d} className="ripple" style={{ animationDelay: `${d}s` }} />)}
+        <button
+          type="button"
+          aria-label={label}
+          disabled={disabled}
+          onPointerDown={(e) => { e.preventDefault(); if (recRef.current?.tapMode) end(); else begin(); }}
+          onPointerUp={() => recRef.current && !recRef.current.tapMode && end()}
+          onPointerLeave={() => recRef.current && !recRef.current.tapMode && Date.now() - pressAt.current > 350 && end()}
+          onContextMenu={(e) => e.preventDefault()}
+          className={`relative grid h-full w-full place-items-center rounded-full transition-all duration-300 touch-none
+            ${rec ? 'scale-105 bg-signal' : busy ? 'bg-steel2' : 'bg-safety active:scale-95 mic-breathe'} ${disabled ? 'opacity-40 !animate-none' : ''}`}
+        >
+          {busy ? (
+            <span className="flex h-1/3 items-end gap-1.5">
+              {[0, 1, 2, 3, 4].map((i) => <span key={i} className="sweep-bar block h-full w-2.5 rounded-full bg-safety" style={{ animationDelay: `${i * 0.12}s` }} />)}
+            </span>
+          ) : <Mic className={`h-2/5 w-2/5 transition-colors ${rec ? 'text-white' : 'text-coal'}`} strokeWidth={2.2} />}
+        </button>
+      </div>
+      <div className="flex items-end gap-1" style={{ height: barH + 4 }}>
+        {levels.map((v, i) => (
+          busy
+            ? <span key={i} className="sweep-bar w-2 rounded-full bg-safety/70" style={{ height: barH, animationDelay: `${(i % 8) * 0.08}s` }} />
+            : <span key={i} className="w-2 rounded-full bg-safety" style={{ height: `${4 + (v / 255) * barH}px`, opacity: rec ? 1 : 0.25, transition: 'height 60ms linear' }} />
+        ))}
       </div>
       <p className="min-h-[1.5rem] text-center text-lg font-semibold text-paper">
         {rec ? (live || listeningLabel) : busy ? thinkingLabel : label}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Volume2, Check, RotateCcw, AlertTriangle, Keyboard, Send, CloudOff, Flag, HelpCircle, Lightbulb, LogOut as EndIcon } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { api, session, useLive } from '../lib/api';
 import { t } from '../lib/i18n';
 import { speak, stopSpeaking, vibrate, queueVoice, flushQueue, pendingCount } from '../lib/voice';
@@ -37,6 +38,7 @@ export default function MachineTalk() {
   const [typed, setTyped] = useState('');
   const [pending, setPending] = useState(0);
   const [error, setError] = useState('');
+  const [tick, setTick] = useState(false);
   const spokeWarn = useRef(false);
   const bottom = useRef();
 
@@ -92,7 +94,7 @@ export default function MachineTalk() {
   const yes = async () => {
     const r = await api(`/notes/${confirm.id}/confirm`, { method: 'POST' });
     push('machine', `✓ ${confirm.translations[lang] || confirm.translations.en}`, { ok: true });
-    setConfirm(null); setAttempt(0); speak(r.say, lang); load();
+    setConfirm(null); setAttempt(0); setTick(true); setTimeout(() => setTick(false), 1100); speak(r.say, lang); load();
   };
   const no = async () => {
     const next = attempt + 1;
@@ -110,7 +112,7 @@ export default function MachineTalk() {
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden">
-      {m.health === 'critical' ? <div className="hazard-stripe h-3" /> : <Stripe />}
+      {m.health === 'critical' ? <div className="hazard-stripe hazard-move h-3" /> : <Stripe />}
       <header className="flex items-center gap-3 px-4 py-3">
         <button onClick={() => nav('/w')} className="grid h-12 w-12 place-items-center rounded-xl bg-steel" aria-label="Back"><ArrowLeft /></button>
         <div className="flex-1">
@@ -138,24 +140,37 @@ export default function MachineTalk() {
       )}
       {pending > 0 && <div className="mb-3 flex items-center gap-2 rounded-xl bg-amber/20 p-3 text-amber"><CloudOff className="h-5 w-5" />{pending} · {t('pending', lang)}</div>}
 
-        {feed.map((f) => (
-          <div key={f.id} className={`flex ${f.who === 'me' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`slide-in max-w-[85%] rounded-2xl px-4 py-3 text-lg ${f.who === 'me' ? 'bg-steel2' : f.ok ? 'bg-ok/20 text-ok' : 'bg-steel'}`}>
-              {f.who !== 'me' && <button onClick={() => speak(f.text, lang)} className="float-right ml-2 text-mute" aria-label={t('replay', lang)}><Volume2 className="h-5 w-5" /></button>}
-              {f.text}
-            </div>
-          </div>
-        ))}
+        <AnimatePresence initial={false}>
+          {feed.map((f) => (
+            <motion.div key={f.id} layout initial={{ opacity: 0, x: f.who === 'me' ? 40 : -40, scale: .96 }} animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 30 }} className={`flex ${f.who === 'me' ? 'justify-end' : 'justify-start'}`}>
+              <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-lg ${f.who === 'me' ? 'rounded-br-md bg-steel2' : f.ok ? 'rounded-bl-md bg-ok/20 text-ok' : 'rounded-bl-md bg-steel'}`}>
+                {f.who !== 'me' && <button onClick={() => speak(f.text, lang)} className="float-right ml-2 text-mute" aria-label={t('replay', lang)}><Volume2 className="h-5 w-5" /></button>}
+                {f.text}
+              </div>
+            </motion.div>
+          ))}
+          {busy && (
+            <motion.div key="typing" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="flex justify-start">
+              <div className="flex gap-1.5 rounded-2xl rounded-bl-md bg-steel px-5 py-4">
+                {[0, 1, 2].map((i) => <span key={i} className="typing-dot h-2.5 w-2.5 rounded-full bg-safety" style={{ animationDelay: `${i * 0.15}s` }} />)}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
         {confirm && (
-          <div className="slide-in rounded-2xl bg-steel p-4 ring-2 ring-safety">
+          <motion.div key={confirm.id} initial={{ opacity: 0, scale: .85, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .6, y: -40 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 24 }} className="rounded-2xl bg-steel p-4 ring-2 ring-safety">
             <div className="mb-1 text-sm font-semibold uppercase tracking-wider text-safety">{t('isRight', lang)}</div>
             <div className="mb-4 text-2xl font-bold">{confirm.translations[lang] || confirm.translations.en}</div>
             <div className="grid grid-cols-2 gap-3">
               <button onClick={yes} className="flex h-20 items-center justify-center gap-2 rounded-2xl bg-ok text-xl font-bold text-coal"><Check className="h-8 w-8" />{t('yes', lang)}</button>
               <button onClick={no} className="flex h-20 items-center justify-center gap-2 rounded-2xl bg-steel2 text-xl font-bold"><RotateCcw className="h-7 w-7" />{t('again', lang)}</button>
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
         <div ref={bottom} />
       </div>
 
@@ -165,7 +180,9 @@ export default function MachineTalk() {
           <div className="mb-3 grid grid-cols-3 gap-2 rounded-2xl bg-steel p-1">
             {MODES.map(({ id, icon: I }) => (
               <button key={id} onClick={() => { setMode(id); setPrefix(''); speak(t(MODES.find((x) => x.id === id).hint, lang), lang); }}
-                className={`flex h-14 items-center justify-center gap-2 rounded-xl text-lg font-bold ${mode === id ? 'bg-safety text-coal' : 'text-paper'}`}><I className="h-5 w-5" />{t(id, lang)}</button>
+                className={`relative flex h-14 items-center justify-center gap-2 rounded-xl text-lg font-bold ${mode === id ? 'text-coal' : 'text-paper'}`}>
+                {mode === id && <motion.span layoutId="modepill" className="absolute inset-0 rounded-xl bg-safety" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                <span className="relative flex items-center gap-2"><I className="h-5 w-5" />{t(id, lang)}</span></button>
             ))}
           </div>
         ) : (
@@ -192,15 +209,23 @@ export default function MachineTalk() {
         )}
       </div>
 
+      <AnimatePresence>
+        {tick && (
+          <motion.div key="tick" className="pointer-events-none fixed inset-0 z-40 grid place-items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div initial={{ scale: .3, rotate: -30 }} animate={{ scale: [0.3, 1.15, 1], rotate: 0 }} exit={{ scale: .4, y: -220, opacity: 0 }} transition={{ duration: .45 }}
+              className="grid h-36 w-36 place-items-center rounded-full bg-ok text-coal shadow-[0_0_60px_rgba(52,199,89,.6)]"><Check className="h-20 w-20" strokeWidth={3} /></motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {alert && (
-        <div className="flash-red fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 p-8 text-center text-white">
-          <div className="hazard-stripe absolute inset-x-0 top-0 h-4" /><div className="hazard-stripe absolute inset-x-0 bottom-0 h-4" />
-          <AlertTriangle className="h-32 w-32" />
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flash-red fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 p-8 text-center text-white">
+          <div className="hazard-stripe hazard-move absolute inset-x-0 top-0 h-5" /><div className="hazard-stripe hazard-move absolute inset-x-0 bottom-0 h-5" />
+          <motion.div initial={{ scale: .2 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 12 }}><AlertTriangle className="shake h-32 w-32" /></motion.div>
           <div className="font-display text-4xl font-bold">{t('alertSent', lang)}</div>
           <div className="text-3xl font-bold">{t('safe', lang)}</div>
           <div className="text-lg opacity-90">{alert.note?.translations?.[lang]}</div>
           <button onClick={() => { setAlert(null); stopSpeaking(); }} className="mt-4 h-16 w-48 rounded-2xl bg-white text-2xl font-bold text-signal">{t('ok', lang)}</button>
-        </div>
+        </motion.div>
       )}
     </div>
   );

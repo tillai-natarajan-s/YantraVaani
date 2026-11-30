@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, QrCode, Download, Settings, LogOut, Repeat, ClipboardList, Lightbulb, Volume2, Bell } from 'lucide-react';
+import { motion, AnimatePresence, animate } from 'framer-motion';
 import { api, session, useLive } from '../lib/api';
 import { speak } from '../lib/voice';
 import { Logo, MachineTag, Health } from '../components/ui';
@@ -28,10 +29,19 @@ export default function Supervisor() {
   const [filter, setFilter] = useState({ machine: '', urgency: '', status: 'open' });
   const [flash, setFlash] = useState(null);
   const unlocked = useRef(false);
+  const seen = useRef(null);
+  const [fresh, setFresh] = useState(new Set());
 
   const load = () => {
     const qs = new URLSearchParams(Object.entries(filter).filter(([, v]) => v)).toString();
-    api(`/feed?${qs}`).then(setFeed);
+    api(`/feed?${qs}`).then((rows) => {
+      if (seen.current) {
+        const nu = rows.filter((r) => !seen.current.has(r.id)).map((r) => r.id);
+        if (nu.length) { setFresh(new Set(nu)); setTimeout(() => setFresh(new Set()), 1800); }
+      } else seen.current = new Set();
+      rows.forEach((r) => seen.current.add(r.id));
+      setFeed(rows);
+    });
     api('/stats').then(setStats);
   };
   useEffect(() => { api('/bootstrap').then(setBoot); }, []);
@@ -51,7 +61,7 @@ export default function Supervisor() {
   return (
     <div className="light-app min-h-screen bg-concrete text-coal">
       <header className="sticky top-0 z-30 bg-coal text-paper">
-        {stats.critical > 0 && <div className="hazard-stripe h-2" />}
+        {stats.critical > 0 && <div className="hazard-stripe hazard-move h-2" />}
         <div className="flex flex-wrap items-center gap-4 px-5 py-3">
           <Logo size="text-xl" />
           <span className="hidden text-sm text-mute md:block">{boot.factory?.name}</span>
@@ -68,21 +78,24 @@ export default function Supervisor() {
         </div>
       </header>
 
+      <AnimatePresence>
       {flash && (
-        <div className="flash-red sticky top-[60px] z-20 flex items-center gap-4 px-5 py-4 text-white">
-          <AlertTriangle className="h-10 w-10 shrink-0" />
+        <motion.div key={flash.id} initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -80, opacity: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+          className="flash-red sticky top-[60px] z-20 flex items-center gap-4 px-5 py-4 text-white">
+          <AlertTriangle className="shake h-10 w-10 shrink-0" />
           <div className="flex-1"><div className="font-display text-xl font-bold">SAFETY ALERT · {flash.machine_code} · {flash.user_name}</div><div className="text-lg">{flash.translations[viewLang] || flash.translations.en}</div><div className="text-sm opacity-80">Said: “{flash.transcript}”</div></div>
           <button onClick={() => speak(flash.translations[viewLang] || flash.translations.en, viewLang)} className="rounded-lg bg-white/20 p-2"><Volume2 /></button>
           <button onClick={() => setFlash(null)} className="rounded-lg bg-white px-4 py-2 font-bold text-signal">Acknowledge</button>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       <div className="grid gap-5 p-5 lg:grid-cols-[240px_1fr_320px]">
         {/* machines */}
         <aside className="space-y-2">
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
             {[['Open', stats.open, 'text-amber'], ['Critical', stats.critical, 'text-signal'], ['Resolved 24h', stats.resolvedToday, 'text-green-600'], ['Unclear', stats.unclear, 'text-black/60']].map(([l, v, c]) => (
-              <div key={l} className="rounded-xl bg-white p-3 shadow-sm"><div className={`font-display text-3xl font-bold ${c}`}>{v}</div><div className="text-xs uppercase tracking-wider text-black/50">{l}</div></div>
+              <div key={l} className="rounded-xl bg-white p-3 shadow-sm"><Counter value={v} className={`font-display text-3xl font-bold ${c}`} /><div className="text-xs uppercase tracking-wider text-black/50">{l}</div></div>
             ))}
           </div>
           <h3 className="pt-3 text-xs font-bold uppercase tracking-widest text-black/50">Machines</h3>
@@ -109,7 +122,14 @@ export default function Supervisor() {
               <option value="">All machines</option>{stats.machines.map((m) => <option key={m.id}>{m.code}</option>)}
             </select>
           </div>
-          {feed.map((n) => <NoteCard key={n.id} note={n} lang={viewLang} issueLabels={boot.issueLabels} onChange={load} />)}
+          <AnimatePresence initial={false}>
+            {feed.map((n) => (
+              <motion.div key={n.id} layout initial={{ opacity: 0, y: -30, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 60, height: 0 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 28 }}>
+                <NoteCard note={n} lang={viewLang} issueLabels={boot.issueLabels} onChange={load} isNew={fresh.has(n.id)} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
           {!feed.length && <div className="rounded-xl bg-white p-10 text-center text-black/50">Nothing here. The floor is quiet.</div>}
         </main>
 
@@ -142,4 +162,18 @@ function Panel({ icon: I, title, sub, children }) {
       {children}
     </section>
   );
+}
+
+// Number that counts up to its value and bumps when it changes.
+function Counter({ value, className }) {
+  const ref = useRef(null);
+  const prev = useRef(0);
+  const [bump, setBump] = useState(0);
+  useEffect(() => {
+    const ctl = animate(prev.current, value, { duration: .8, ease: 'easeOut', onUpdate: (v) => { if (ref.current) ref.current.textContent = Math.round(v); } });
+    if (prev.current !== value) setBump((b) => b + 1);
+    prev.current = value;
+    return () => ctl.stop();
+  }, [value]);
+  return <motion.div key={bump} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 12 }} style={{ originX: 0 }} className={className}><span ref={ref}>0</span></motion.div>;
 }

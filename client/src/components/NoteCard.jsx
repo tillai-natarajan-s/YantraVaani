@@ -8,7 +8,7 @@ const LANG_TAG = { hi: 'HI', or: 'OR', bn: 'BN', as: 'AS', ta: 'TA', en: 'EN' };
 const EDGE = { critical: 'border-l-signal', medium: 'border-l-amber', low: 'border-l-ok' };
 const KIND = { report: 'Report', tip: 'Operator tip', handover: 'Shift handover' };
 
-export default function NoteCard({ note, lang, issueLabels, onChange, compact }) {
+export default function NoteCard({ note, lang, issueLabels, onChange, compact, isNew }) {
   const [open, setOpen] = useState(false);
   const [rec, setRec] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -33,7 +33,7 @@ export default function NoteCard({ note, lang, issueLabels, onChange, compact })
   const act = async (path, method = 'POST') => { setBusy(true); await api(`/notes/${note.id}${path}`, { method }); setBusy(false); onChange?.(); };
 
   return (
-    <div className={`slide-in rounded-xl border-l-[6px] bg-white p-4 shadow-sm ${EDGE[note.urgency] || 'border-l-mute'} ${crit ? 'ring-2 ring-signal' : ''} ${note.status === 'resolved' ? 'opacity-60' : ''}`}>
+    <div className={`${isNew ? 'new-flash' : ''} rounded-xl border-l-[6px] bg-white p-4 shadow-sm ${EDGE[note.urgency] || 'border-l-mute'} ${crit ? 'ring-2 ring-signal' : ''} ${note.status === 'resolved' ? 'opacity-60' : ''}`}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <MachineTag code={note.machine_code || '?'} className="text-xs text-coal" />
         <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${crit ? 'bg-signal text-white' : 'bg-black/5'}`}>

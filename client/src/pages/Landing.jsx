@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HardHat, LayoutDashboard, Settings, Factory, Sparkles, Mic } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { api, session } from '../lib/api';
 import { Logo, Stripe, Button } from '../components/ui';
 
@@ -31,9 +32,13 @@ export default function Landing() {
     <div className="min-h-screen">
       <Stripe />
       <div className="mx-auto flex min-h-[calc(100vh-8px)] max-w-md flex-col px-6 py-10">
-        <Logo size="text-4xl" />
-        <p className="mt-3 text-xl font-display text-paper">Every machine remembers.<br /><span className="text-safety">Every worker is heard.</span></p>
-        <p className="mt-3 text-mute">Voice-first reporting, questions and shift handover for factory floors — in Hindi, Odia, Bengali, Assamese, Tamil and English.</p>
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4 }}><Logo size="text-4xl" /></motion.div>
+        <Greeting />
+        <p className="mt-2 text-xl font-display text-paper">
+          <motion.span className="block" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .35, duration: .45 }}>Every machine remembers.</motion.span>
+          <motion.span className="block text-safety" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .8, duration: .45 }}>Every worker is heard.</motion.span>
+        </p>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="mt-3 text-mute">Voice-first reporting, questions and shift handover for factory floors — in Hindi, Odia, Bengali, Assamese, Tamil and English.</motion.p>
 
         <div className={`mt-6 flex items-start gap-3 rounded-xl p-3 text-sm ${aiOn ? 'bg-ok/15 text-ok' : 'bg-safety/10 text-safety'}`}>
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
@@ -82,6 +87,21 @@ export default function Landing() {
         )}
         <p className="mt-auto pt-10 text-xs text-mute">Tip: on Android Chrome, use "Add to Home screen" to install YantraVaani like an app.</p>
       </div>
+    </div>
+  );
+}
+
+const HELLO = [['नमस्ते', 'Hindi'], ['வணக்கம்', 'Tamil'], ['নমস্কার', 'Bengali'], ['ନମସ୍କାର', 'Odia'], ['নমস্কাৰ', 'Assamese'], ['Hello', 'English']];
+function Greeting() {
+  const [i, setI] = useState(0);
+  useEffect(() => { const t = setInterval(() => setI((x) => (x + 1) % HELLO.length), 1800); return () => clearInterval(t); }, []);
+  return (
+    <div className="mt-5 flex h-10 items-center gap-3 overflow-hidden">
+      <AnimatePresence mode="wait">
+        <motion.span key={i} initial={{ y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -28, opacity: 0 }} transition={{ duration: .35 }}
+          className="font-display text-3xl font-bold text-safety">{HELLO[i][0]}</motion.span>
+      </AnimatePresence>
+      <span className="text-xs uppercase tracking-widest text-mute">{HELLO[i][1]}</span>
     </div>
   );
 }
